@@ -5,6 +5,7 @@ import EventPage from './pages/EventPage.jsx';
 import ManagePage from './pages/ManagePage.jsx';
 import CheckInPage from './pages/CheckInPage.jsx';
 import RequireStaff from './components/RequireStaff.jsx';
+import TeamPage from './pages/TeamPage.jsx';
 import SetPasswordPage, { useEmailLinkRedirect } from './pages/SetPasswordPage.jsx';
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
       <Route element={<RequireStaff><Layout /></RequireStaff>}>
         <Route index element={<Home />} />
         <Route path="manage/:id" element={<ManagePage />} />
+        <Route path="team" element={<TeamPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

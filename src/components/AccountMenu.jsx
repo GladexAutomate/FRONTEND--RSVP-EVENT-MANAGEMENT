@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../lib/auth.jsx';
 
 // Signed-in staff member, with sign out.
@@ -42,6 +43,9 @@ export default function AccountMenu({ light = false }) {
             <span className={`block truncate ${user.name ? 'text-sm text-muted' : 'font-semibold'}`}>{user.email}</span>
           </div>
           <div className="my-1 border-t border-line" />
+          <Link role="menuitem" to="/team" onClick={() => setOpen(false)} className="block w-full rounded-lg px-3 py-2 text-left text-ink no-underline hover:bg-bg">
+            Team
+          </Link>
           <button role="menuitem" type="button" onClick={logout} className="block w-full cursor-pointer rounded-lg border-0 bg-transparent px-3 py-2 text-left text-ink hover:bg-bg">
             Sign out
           </button>

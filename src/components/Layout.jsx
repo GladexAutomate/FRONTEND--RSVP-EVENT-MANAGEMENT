@@ -3,7 +3,9 @@ import AccountMenu from './AccountMenu.jsx';
 import Brand from './Brand.jsx';
 
 export default function Layout() {
-  const onManage = useMatch('/manage/:id');
+  const onEvent = useMatch('/manage/:id');
+  const onTeam = useMatch('/team');
+  const onManage = onEvent || onTeam;
   const onHome = useMatch('/');
 
   // The home page draws its own full-width header
