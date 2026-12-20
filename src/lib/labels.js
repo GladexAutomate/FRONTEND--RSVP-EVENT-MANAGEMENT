@@ -5,6 +5,9 @@ export const STATUS_ORDER = ['yes', 'maybe', 'no'];
 // RSVP form texts used when the organizer leaves "Form heading" or "Button text" blank
 export const RSVP_HEADING = 'Confirm your attendance';
 export const RSVP_BUTTON = 'Confirm attendance';
+// Message box texts used when the organizer leaves "Message box label" or "Message box hint" blank
+export const NOTE_LABEL = 'Message to the organizer';
+export const NOTE_PLACEHOLDER = 'Dietary requirements, accessibility needs, or questions';
 
 export const additionalGuests = n => (n === 1 ? '1 additional guest' : `${n} additional guests`);
 

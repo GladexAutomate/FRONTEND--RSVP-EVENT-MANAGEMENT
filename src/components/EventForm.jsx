@@ -4,7 +4,7 @@ import { Alert } from './ui.jsx';
 import MediaField, { ImageListField } from './MediaField.jsx';
 import { BRANDS, DEFAULT_BRAND, brandById } from '../lib/brands.js';
 import { useBrand } from '../lib/brand.jsx';
-import { RSVP_BUTTON, RSVP_HEADING } from '../lib/labels.js';
+import { NOTE_LABEL, NOTE_PLACEHOLDER, RSVP_BUTTON, RSVP_HEADING } from '../lib/labels.js';
 
 // Repeating rows (program, FAQ) are uncontrolled inputs; read them back from the DOM in order.
 const readRows = (form, kind, fields) =>
@@ -38,6 +38,9 @@ function readForm(form) {
     description: form.showMessage.checked ? form.description.value : '',
     rsvpHeading: form.rsvpHeading.value,
     rsvpButton: form.rsvpButton.value,
+    askNote: form.askNote.checked,
+    noteLabel: form.noteLabel.value,
+    notePlaceholder: form.notePlaceholder.value,
   };
 }
 
@@ -118,6 +121,14 @@ export default function EventForm({ initial = {}, submitLabel, onSubmit, onValue
     rowsChanged();
   }, [showMessage]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Message box on the guest RSVP form: on unless the event was saved with it switched off
+  const [askNote, setAskNote] = useState(initial.askNote !== false);
+  const firstAskNote = useRef(true);
+  useEffect(() => {
+    if (firstAskNote.current) { firstAskNote.current = false; return; }
+    rowsChanged();
+  }, [askNote]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Company brand: follows the page's brand switcher when one is given (home page)
   const [selBrand, setSelBrand] = useState(brandId ?? (initial.brandId || DEFAULT_BRAND.id));
   useEffect(() => { if (brandId) setSelBrand(brandId); }, [brandId]);
@@ -153,7 +164,7 @@ export default function EventForm({ initial = {}, submitLabel, onSubmit, onValue
     // The brand picker is a controlled select: re-rendering on its "input" event would put the old
     // value back before its "change" event is read. It reports through onChange and the effect above.
     // The additional guests switch works the same way and reports through the effect above.
-    if (e.target.name === 'brandId' || e.target.name === 'allowGuests' || e.target.name === 'showMessage') return;
+    if (e.target.name === 'brandId' || e.target.name === 'allowGuests' || e.target.name === 'showMessage' || e.target.name === 'askNote') return;
     setMinEnd(e.currentTarget.startsAt.value);
     onValuesChange?.(readForm(e.currentTarget));
   }
@@ -296,7 +307,7 @@ export default function EventForm({ initial = {}, submitLabel, onSubmit, onValue
           </div>
         </Section>
 
-        <Section title="RSVP form" hint="What guests see above the form.">
+        <Section title="RSVP form" hint="Texts guests see on the RSVP form.">
           <div>
             <label htmlFor="f-rsvp-heading">Form heading <Opt /></label>
             <input id="f-rsvp-heading" name="rsvpHeading" maxLength={80} placeholder={RSVP_HEADING} aria-describedby="f-rsvp-heading-hint" defaultValue={initial.rsvpHeading || ''} />
@@ -306,6 +317,33 @@ export default function EventForm({ initial = {}, submitLabel, onSubmit, onValue
             <label htmlFor="f-rsvp-button">Button text <Opt /></label>
             <input id="f-rsvp-button" name="rsvpButton" maxLength={40} placeholder={RSVP_BUTTON} aria-describedby="f-rsvp-button-hint" defaultValue={initial.rsvpButton || ''} />
             <p className="hint" id="f-rsvp-button-hint">Leave blank to use "{RSVP_BUTTON}".</p>
+          </div>
+          <div className="sm:col-span-2">
+            <label className="flex cursor-pointer items-center justify-between gap-3">
+              <span>Ask guests for a message</span>
+              <input
+                name="askNote" type="checkbox" role="switch" className="peer sr-only"
+                checked={askNote} onChange={e => setAskNote(e.target.checked)}
+              />
+              <span
+                aria-hidden="true"
+                className="relative h-6 w-11 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+              />
+            </label>
+            {/* Kept in the form while switched off, so the texts are saved and come back when switched on again */}
+            <div hidden={!askNote} className="mt-2 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="f-note-label" className="text-sm! font-normal! text-muted">Message box label <Opt /></label>
+                <input id="f-note-label" name="noteLabel" maxLength={80} placeholder={NOTE_LABEL} aria-describedby="f-note-label-hint" defaultValue={initial.noteLabel || ''} />
+                <p className="hint" id="f-note-label-hint">Leave blank to use "{NOTE_LABEL}".</p>
+              </div>
+              <div>
+                <label htmlFor="f-note-hint" className="text-sm! font-normal! text-muted">Message box hint <Opt /></label>
+                <input id="f-note-hint" name="notePlaceholder" maxLength={200} placeholder={NOTE_PLACEHOLDER} aria-describedby="f-note-hint-hint" defaultValue={initial.notePlaceholder || ''} />
+                <p className="hint" id="f-note-hint-hint">The grey example text inside the box. Leave blank to use the default.</p>
+              </div>
+            </div>
+            {!askNote && <p className="hint">Guests do not see a message box on the RSVP form.</p>}
           </div>
         </Section>
 

@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router';
 import Brand from '../components/Brand.jsx';
 import { CopyField, useTitle } from '../components/ui.jsx';
 import { api, apiUrl, guestPath, hashParams, loadMyRsvp, mediaSrc, saveMyRsvp, siteUrl } from '../lib/api.js';
-import { PHONE_HINT, PHONE_PATTERN, RSVP_BUTTON, RSVP_HEADING, STATUS_LABEL, additionalGuests } from '../lib/labels.js';
+import { NOTE_LABEL, NOTE_PLACEHOLDER, PHONE_HINT, PHONE_PATTERN, RSVP_BUTTON, RSVP_HEADING, STATUS_LABEL, additionalGuests } from '../lib/labels.js';
 import { useEventBrand } from '../lib/brand.jsx';
 
 // Guests can only confirm attendance; there is no Tentative or Not attending answer, and no withdrawing.
@@ -823,10 +823,12 @@ function RsvpForm({ ev, form, set, alert, busy, editing, onSubmit }) {
             </select>
           </div>
         )}
-        <div className="sm:col-span-2">
-          <label htmlFor="r-note">Message to the organizer <span className="opt">(optional)</span></label>
-          <textarea id="r-note" maxLength={1000} placeholder="Dietary requirements, accessibility needs, or questions" value={form.note} onChange={e => set('note', e.target.value)} />
-        </div>
+        {ev.askNote !== false && (
+          <div className="sm:col-span-2">
+            <label htmlFor="r-note">{ev.noteLabel?.trim() || NOTE_LABEL} <span className="opt">(optional)</span></label>
+            <textarea id="r-note" maxLength={1000} placeholder={ev.notePlaceholder?.trim() || NOTE_PLACEHOLDER} value={form.note} onChange={e => set('note', e.target.value)} />
+          </div>
+        )}
       </div>
 
       <div className="mt-8 flex flex-wrap items-center gap-3">
