@@ -34,7 +34,8 @@ function readForm(form) {
     capacity: form.capacity.value === '' ? null : Number(form.capacity.value),
     // Switched off means each invitation admits one person only
     maxPlusOnes: !form.allowGuests.checked || form.maxPlusOnes.value === '' ? 0 : Number(form.maxPlusOnes.value),
-    description: form.description.value,
+    // Switched off means guests see no message
+    description: form.showMessage.checked ? form.description.value : '',
     rsvpHeading: form.rsvpHeading.value,
     rsvpButton: form.rsvpButton.value,
   };
@@ -109,6 +110,14 @@ export default function EventForm({ initial = {}, submitLabel, onSubmit, onValue
     rowsChanged();
   }, [allowGuests]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Message to guests switch: starts on for a new event and for events saved with a message
+  const [showMessage, setShowMessage] = useState(!initial.id || !!initial.description);
+  const firstMessage = useRef(true);
+  useEffect(() => {
+    if (firstMessage.current) { firstMessage.current = false; return; }
+    rowsChanged();
+  }, [showMessage]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Company brand: follows the page's brand switcher when one is given (home page)
   const [selBrand, setSelBrand] = useState(brandId ?? (initial.brandId || DEFAULT_BRAND.id));
   useEffect(() => { if (brandId) setSelBrand(brandId); }, [brandId]);
@@ -144,7 +153,7 @@ export default function EventForm({ initial = {}, submitLabel, onSubmit, onValue
     // The brand picker is a controlled select: re-rendering on its "input" event would put the old
     // value back before its "change" event is read. It reports through onChange and the effect above.
     // The additional guests switch works the same way and reports through the effect above.
-    if (e.target.name === 'brandId' || e.target.name === 'allowGuests') return;
+    if (e.target.name === 'brandId' || e.target.name === 'allowGuests' || e.target.name === 'showMessage') return;
     setMinEnd(e.currentTarget.startsAt.value);
     onValuesChange?.(readForm(e.currentTarget));
   }
@@ -302,8 +311,25 @@ export default function EventForm({ initial = {}, submitLabel, onSubmit, onValue
 
         <Section title="Details" hint="What guests should know before they arrive.">
           <div className="sm:col-span-2">
-            <label htmlFor="f-desc">Message to guests <Opt /></label>
-            <textarea id="f-desc" name="description" maxLength={4000} rows={4} placeholder="e.g. Bring a valid ID and your laptop. Registration opens at 1:30 PM." defaultValue={initial.description || ''} />
+            <div className="flex items-center justify-between gap-3">
+              <label htmlFor="f-desc" className="mb-0!">Message to guests <Opt /></label>
+              <label className="mb-0! flex cursor-pointer items-center gap-2 font-normal! text-muted">
+                <span>{showMessage ? 'On' : 'Off'}</span>
+                <input
+                  name="showMessage" type="checkbox" role="switch" className="peer sr-only" aria-label="Show message to guests"
+                  checked={showMessage} onChange={e => setShowMessage(e.target.checked)}
+                />
+                <span
+                  aria-hidden="true"
+                  className="relative h-6 w-11 shrink-0 rounded-full bg-line transition-colors peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 after:absolute after:top-0.5 after:left-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5"
+                />
+              </label>
+            </div>
+            {/* Kept in the form while switched off, so the text comes back when switched on again before saving */}
+            <div hidden={!showMessage} className="mt-1.5">
+              <textarea id="f-desc" name="description" maxLength={4000} rows={4} placeholder="e.g. Bring a valid ID and your laptop. Registration opens at 1:30 PM." defaultValue={initial.description || ''} />
+            </div>
+            {!showMessage && <p className="hint">Guests see no message on the invitation.</p>}
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="f-dress">Dress code <Opt /></label>
